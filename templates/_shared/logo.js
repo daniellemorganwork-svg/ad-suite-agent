@@ -1,6 +1,7 @@
 // Logo version picker, inlined before qa.js when brand.json has logo_variants.
-// Measures the colour behind the logo (photo pixels, with the scrim, or the solid background) and swaps to
-// the variant with the best contrast when the default logo falls below the brand's minimum (3:1 by default).
+// Measures the colour behind the logo (photo pixels, with the scrim, or the solid background). If the default
+// logo is below the brand minimum (3:1 by default), it uses the version that needs the least soft dark scrim
+// behind it to reach the minimum, adding that scrim only when needed.
 // Result goes to <body data-logo="...">.
 (() => {
   const cfg = window.__LOGO;
@@ -57,13 +58,40 @@
       bg = bg.map((v, i) => v * (1 - a) + sc[i] * a);
     }
     const options = [{ src: logoImg.getAttribute("src"), colour: cfg.colour, name: "default" }, ...cfg.variants];
-    const scored = options.map((o) => ({ ...o, ratio: contrast(hex(o.colour), bg) }));
-    let pick = scored[0];
-    if (pick.ratio < cfg.min) pick = scored.reduce((a, b) => (b.ratio > a.ratio ? b : a));
-    if (pick !== scored[0]) logoImg.src = pick.src;
+    // For each version, the lightest soft scrim behind the logo (alpha 0 to 0.8) that reaches the minimum.
+    // The brand guide asks for a soft dark scrim behind the logo on busy photos.
+    const sc = getComputedStyle(document.documentElement).getPropertyValue("--scrim-rgb").trim().split(/\s+/).map(Number);
+    const blend = (a) => bg.map((v, i) => v * (1 - a) + (sc[i] ?? 0) * a);
+    const scored = options.map((o) => {
+      let a = 0;
+      while (a <= 0.8 && contrast(hex(o.colour), blend(a)) < cfg.min) a = +(a + 0.05).toFixed(2);
+      return { ...o, ratio0: contrast(hex(o.colour), bg), alpha: a <= 0.8 ? a : null };
+    });
+    const reachable = scored.filter((o) => o.alpha !== null);
+    // Prefer no scrim with the default; otherwise the version that needs the least scrim
+    const pick = reachable.length
+      ? reachable.reduce((p, o) => (o.alpha < p.alpha ? o : p))
+      : scored.reduce((p, o) => (o.ratio0 > p.ratio0 ? o : p));
+    const alpha = pick.alpha ?? 0;
+    if (pick.src !== logoImg.getAttribute("src")) logoImg.src = pick.src;
+    if (alpha > 0) {
+      const holder = logoImg.parentElement;
+      if (getComputedStyle(holder).position === "static") holder.style.position = "relative";
+      const s = document.createElement("div");
+      s.className = "logo-scrim";
+      const w = r.width * 2.4 + r.height * 0.8, h = r.height * 2;
+      Object.assign(s.style, {
+        position: "absolute", pointerEvents: "none",
+        left: `${r.width / 2 - w / 2}px`, top: `${r.height / 2 - h / 2}px`, width: `${w}px`, height: `${h}px`,
+        background: `radial-gradient(closest-side, rgb(${sc.join(" ")} / ${alpha}) 45%, rgb(${sc.join(" ")} / 0) 100%)`,
+      });
+      holder.insertBefore(s, logoImg);
+      logoImg.style.position = "relative";
+    }
+    const ratio = contrast(hex(pick.colour), blend(alpha));
     document.body.setAttribute("data-logo", JSON.stringify({
-      used: pick.name, ratio: +pick.ratio.toFixed(2), default_ratio: +scored[0].ratio.toFixed(2), on: source,
-      bg: "#" + bg.map((v) => Math.round(v).toString(16).padStart(2, "0")).join(""),
+      used: pick.name, ratio: +ratio.toFixed(2), default_ratio: +scored[0].ratio0.toFixed(2), on: source,
+      scrim: alpha, bg: "#" + bg.map((v) => Math.round(v).toString(16).padStart(2, "0")).join(""),
     }));
   };
   // Run after fonts and images are ready, and before the QA script measures anything

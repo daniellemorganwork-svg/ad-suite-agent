@@ -236,7 +236,7 @@ try {
     let logoUsed = null;
     if (logoMatch) {
       logoUsed = JSON.parse(unesc(logoMatch[1]));
-      console.log(`  logo: ${logoUsed.used} (${logoUsed.ratio}:1 on ${logoUsed.on} ${logoUsed.bg}; default was ${logoUsed.default_ratio}:1)`);
+      console.log(`  logo: ${logoUsed.used} (${logoUsed.ratio}:1 on ${logoUsed.on} ${logoUsed.bg}${logoUsed.scrim ? `, with a ${Math.round(logoUsed.scrim * 100)}% soft scrim` : ""}; default alone was ${logoUsed.default_ratio}:1)`);
       if (logoUsed.ratio < (brand.logo_min_contrast ?? 3)) warn(`logo contrast only ${logoUsed.ratio}:1, even with the best version`);
     } else if (Array.isArray(brand.logo_variants) && brand.logo_variants.length) warn("logo picker did not run");
     if (!qaMatch) warn("layout QA did not run");
