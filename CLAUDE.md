@@ -9,6 +9,8 @@
 - styles/<pack>.json holds style packs: refined, bold, friendly and clean.
 - scripts/ holds shared scripts (render.mjs, contact-sheet.mjs and future generation scripts).
 - docs/learnings.md holds studio-wide lessons.
+- reviews/ holds contact sheets for review. Git-ignored, because they show client images.
+- .claude/skills/ holds studio skills, such as brand-ingest for setting up a client.
 - clients/<client-name>/ holds everything for one client:
   - inputs/ for logos, fonts, product photos and the brand guide
   - brand.json for colours, fonts, logo, tone, approved_claims, banned_words and cta_options
@@ -32,7 +34,9 @@
 
 ## Layouts and style packs
 - Layouts: product-hero (cut-out product on brand colour), full-bleed (image fills the canvas, scrim behind text), split (image and brand-colour text panel: stacked 60/40 on 4:5 and 9:16, side by side 55/45 on 1:1) and badge-offer (full-bleed plus a badge for an offer, date or platform line).
-- Style packs set fonts, weights, letter case, letter spacing, button shape, scrim strength and badge style. Brand colours and fonts from brand.json always override the pack.
+- Style packs set fonts, weights, letter case, letter spacing, button shape, scrim strength and badge style. Brand colours, fonts (font_files) and typography from brand.json always override the pack.
+- If brand.json lists logo_variants, the render measures what sits behind the logo and switches to the variant with the best contrast when the default is below logo_min_contrast (3:1 by default).
+- If brand.json lists products with images, an ad showing a product must name it and no other product. mood_images must not be named as a product. show_price: false blocks prices.
 - Choose the layout and style pack per concept based on the client category, the image and the angle.
 - State the chosen layout, style pack and the reason for each concept in concepts.md. Danielle can override them at the concept checkpoint.
 - copy.csv columns: concept, variant, tests, layout, style_pack, text_position, size, image, eyebrow, headline, button, badge, fine_print, image_focus. image_focus is the subject's position in the image ("x% y%"), used to keep it centred when cropped. text_position is bottom-left, bottom-right or centre. size can list several sizes separated by spaces, e.g. "1080x1080 1080x1350 1080x1920".

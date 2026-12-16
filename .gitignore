@@ -9,3 +9,6 @@ node_modules/
 clients/*/inputs/
 clients/*/jobs/*/raw/
 clients/*/jobs/*/final/
+
+# Review contact sheets (contain client imagery)
+reviews/

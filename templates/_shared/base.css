@@ -7,7 +7,7 @@ html, body { width: var(--w); height: var(--h); overflow: hidden; }
 .ad { position: relative; width: var(--w); height: var(--h); overflow: hidden; color: var(--text); }
 
 /* Logo */
-.logo { flex: none; height: calc(56px * var(--s)); }
+.logo { flex: none; height: var(--logo-h, calc(56px * var(--s))); }  /* 56px minimum at 1080 wide; brand.json logo_height can raise it */
 .logo img {
   height: 100%;
   max-width: calc(var(--w) * 0.24);

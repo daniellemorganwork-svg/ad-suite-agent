@@ -70,6 +70,7 @@ const starburst = (points = 18, inner = 0.84) => {
 
 const baseCss = readFileSync(join(root, "templates", "_shared", "base.css"), "utf8");
 const qaJs = readFileSync(join(root, "templates", "_shared", "qa.js"), "utf8");
+const logoJs = readFileSync(join(root, "templates", "_shared", "logo.js"), "utf8");
 const chrome = findChrome();
 const outDir = join(jobDir, debug ? "raw" : "final");
 mkdirSync(outDir, { recursive: true });
@@ -95,6 +96,11 @@ try {
     const packPath = join(root, "styles", `${packName}.json`);
     if (!existsSync(packPath)) throw new Error(`${label}: unknown style_pack "${packName}"`);
     const pack = JSON.parse(readFileSync(packPath, "utf8"));
+    // The client's brand guide wins: brand.json typography overrides the pack's weights, case and spacing
+    for (const part of ["headline", "eyebrow", "button"]) {
+      const o = brand.typography?.[part];
+      if (o && !isTB(o)) pack[part] = { ...pack[part], ...Object.fromEntries(Object.entries(o).filter(([, v]) => !isTB(v))) };
+    }
 
     // Copy checks
     for (const [k, max] of Object.entries(LIMITS)) {
@@ -108,6 +114,19 @@ try {
     const ctas = list(brand.cta_options);
     if (ctas.length && !ctas.includes(row.button)) warn(`button "${row.button}" is not in cta_options`);
     if (layout === "badge-offer" && !row.badge) warn("badge-offer layout with an empty badge column");
+    // Product naming: an image of a product must name that product, never another one; mood shots name none
+    const copyText = [row.eyebrow, row.headline, row.button, row.badge, row.fine_print].join(" ").toLowerCase();
+    const products = Array.isArray(brand.products) ? brand.products : [];
+    const shown = products.find((p) => (p.images ?? []).includes(row.image));
+    for (const p of products) {
+      const named = copyText.includes(p.name.toLowerCase());
+      if (shown === p && !named) warn(`image shows ${p.name} but the copy does not name it`);
+      if (shown !== p && named) warn(`copy names ${p.name} but the image ${shown ? "shows " + shown.name : "is not that product"}`);
+    }
+    if ((brand.mood_images ?? []).includes(row.image) && products.some((p) => copyText.includes(p.name.toLowerCase()))) {
+      warn("mood shot used with a product name: mood images must not stand in for a product");
+    }
+    if (brand.show_price === false && /[£$€]\s?\d|\d+(\.\d+)?\s?(gbp|usd|eur)\b/i.test(copyText)) warn("copy shows a price, but brand.json says no prices");
     if (/placeholder/i.test(`${row.image} ${brand.logo}`)) note("uses placeholder assets, not for delivery");
 
     // Size and safe area
@@ -150,6 +169,8 @@ try {
       "--text": col.text, "--panel": col.panel, "--panel-text": col.panel_text,
       "--btn-bg": col.button_bg, "--btn-text": col.button_text,
       "--btn-img-bg": col.button_on_image_bg, "--btn-img-text": col.button_on_image_text,
+      "--panel-btn-bg": col.panel_button_bg ?? col.panel_text, "--panel-btn-text": col.panel_button_text ?? col.panel,
+      "--logo-h": px(Math.max(56, isTB(brand.logo_height) ? 56 : Number(brand.logo_height) || 56)),
       "--on-image-text": col.on_image_text, "--scrim-rgb": rgb(col.scrim), "--scrim": pack.scrim,
       "--headline-font": headlineFonts, "--body-font": bodyFonts,
       "--headline-weight": pack.headline.weight, "--headline-case": pack.headline.case,
@@ -165,14 +186,24 @@ try {
       "--badge-border": px(b.border), "--badge-font": b.font === "headline" ? headlineFonts : bodyFonts,
       "--badge-weight": b.weight, "--badge-case": b.case, "--badge-tracking": b.tracking, "--badge-text": px(b.text_size),
     };
-    const varsCss = `  :root {\n${Object.entries(vars).map(([k, v]) => `    ${k}: ${v};`).join("\n")}\n  }`;
+    // Brand font files (in the client's inputs/) are loaded with @font-face
+    const fontFaces = (brand.font_files ?? []).map((ff) =>
+      `  @font-face { font-family: "${ff.family}"; src: url("${clientAsset(ff.file)}") format("woff2"); font-weight: ${ff.weight ?? "100 900"}; font-style: normal; }`).join("\n");
+    const varsCss = (fontFaces ? fontFaces + "\n" : "") + `  :root {\n${Object.entries(vars).map(([k, v]) => `    ${k}: ${v};`).join("\n")}\n  }`;
 
     const onImage = layout === "full-bleed" || layout === "badge-offer";
     const logo = onImage && brand.logo_on_image ? brand.logo_on_image : brand.logo;
     const tokens = {
       VARS: varsCss,
       BASE_CSS: baseCss,
-      QA_SCRIPT: qaJs,
+      // Logo picker runs first when the brand has alternative logo versions
+      QA_SCRIPT: (Array.isArray(brand.logo_variants) && brand.logo_variants.length
+        ? `window.__LOGO = ${JSON.stringify({
+            colour: brand.logo_colour,
+            min: brand.logo_min_contrast ?? 3,
+            variants: brand.logo_variants.map((v) => ({ src: clientAsset(v.file), colour: v.colour, name: v.name ?? basename(v.file) })),
+          })};\n` + logoJs + "\n"
+        : "") + qaJs,
       BODY_CLASS: [debug && "debug", story && "story", height / width <= 1.1 && "square"].filter(Boolean).join(" "),
       POSITION: position,
       ALIGN: position === "bottom-left" ? "left" : position === "centre" ? "centre" : "right",
@@ -199,7 +230,15 @@ try {
     writeFileSync(htmlPath, html);
 
     // Layout QA: measured in the real page
-    const qaMatch = dumpDom(chrome, htmlPath, width, height).match(/data-qa="([^"]*)"/);
+    const dom = dumpDom(chrome, htmlPath, width, height);
+    const qaMatch = dom.match(/data-qa="([^"]*)"/);
+    const logoMatch = dom.match(/data-logo="([^"]*)"/);
+    let logoUsed = null;
+    if (logoMatch) {
+      logoUsed = JSON.parse(unesc(logoMatch[1]));
+      console.log(`  logo: ${logoUsed.used} (${logoUsed.ratio}:1 on ${logoUsed.on} ${logoUsed.bg}; default was ${logoUsed.default_ratio}:1)`);
+      if (logoUsed.ratio < (brand.logo_min_contrast ?? 3)) warn(`logo contrast only ${logoUsed.ratio}:1, even with the best version`);
+    } else if (Array.isArray(brand.logo_variants) && brand.logo_variants.length) warn("logo picker did not run");
     if (!qaMatch) warn("layout QA did not run");
     else {
       const qa = JSON.parse(unesc(qaMatch[1]));
@@ -224,7 +263,7 @@ try {
     }
 
     screenshot(chrome, htmlPath, pngPath, width, height);
-    report[basename(pngPath)] = { concept: row.concept, variant: row.variant, size: row.size, layout, style_pack: packName, text_position: position, fails, notes };
+    report[basename(pngPath)] = { concept: row.concept, variant: row.variant, size: row.size, layout, style_pack: packName, text_position: position, logo: logoUsed?.used ?? "default", fails, notes };
     console.log(`Rendered ${label} ${layout}/${packName}/${position} -> ${pngPath}`);
   }
 } finally {

@@ -1,0 +1,195 @@
+{
+  "name": "Nerine Parfums",
+  "status": "Practice brand for ad testing. Sources: inputs/Nerine Parfums Brand Guide.docx and client answers on 2026-12-16. No intake form.",
+  "category": "Independent fragrance house: floral and green scents",
+  "website": "nerineparfums.example (practice URL)",
+  "audience": {
+    "location": "UK",
+    "age": "25 to 45",
+    "channels": [
+      "Instagram",
+      "Pinterest"
+    ]
+  },
+  "logo": "inputs/logo-trimmed.png",
+  "logo_source": "inputs/Logo.png.png",
+  "logo_colour": "#5F5C36",
+  "logo_variants": [
+    {
+      "name": "petal-cream",
+      "file": "inputs/logo-petal-cream.png",
+      "colour": "#EEDACE"
+    }
+  ],
+  "logo_min_contrast": 3,
+  "logo_height": 80,
+  "logo_rules": [
+    "Single serif N with a flower above it, in Olive Gold",
+    "Use on Ink, Deep Fern or Petal Cream backgrounds",
+    "On busy photos, add a soft dark scrim behind it",
+    "Clear space on every side at least the width of the flower",
+    "Minimum 56px tall at 1080px wide",
+    "Never stretch, recolour to bright colours, add shadows or outline",
+    "Wordmark 'Nerine' may sit beside or below the N, in Cormorant Garamond, letter-spaced",
+    "Approved: Petal Cream version (inputs/logo-petal-cream.png) for dark or busy backgrounds. Render picks it automatically when the Olive Gold logo is below 3:1 against what sits behind it."
+  ],
+  "palette": {
+    "Ink": "#12130E",
+    "Olive Gold": "#5F5C36",
+    "Bottle Green": "#51714E",
+    "Deep Fern": "#2F3A26",
+    "Amber": "#D08345",
+    "Petal Cream": "#EEDACE",
+    "Sand": "#CEB59C"
+  },
+  "colours": {
+    "background_top": "#EEDACE",
+    "background_bottom": "#CEB59C",
+    "text": "#12130E",
+    "panel": "#2F3A26",
+    "panel_text": "#EEDACE",
+    "panel_button_bg": "#D08345",
+    "panel_button_text": "#12130E",
+    "button_bg": "#D08345",
+    "button_text": "#12130E",
+    "button_on_image_bg": "#D08345",
+    "button_on_image_text": "#12130E",
+    "accent": "#D08345",
+    "accent_text": "#12130E",
+    "on_image_text": "#EEDACE",
+    "scrim": "#12130E"
+  },
+  "fonts": {
+    "headline": "Cormorant Garamond",
+    "body": "Jost"
+  },
+  "font_files": [
+    {
+      "family": "Cormorant Garamond",
+      "file": "inputs/fonts/CormorantGaramond-variable.woff2",
+      "weight": "300 700"
+    },
+    {
+      "family": "Jost",
+      "file": "inputs/fonts/Jost-variable.woff2",
+      "weight": "100 900"
+    }
+  ],
+  "typography": {
+    "headline": {
+      "weight": 500,
+      "case": "none",
+      "tracking": "0em"
+    },
+    "eyebrow": {
+      "weight": 500,
+      "case": "uppercase",
+      "tracking": "0.15em"
+    },
+    "button": {
+      "weight": 500,
+      "case": "none"
+    }
+  },
+  "tone": [
+    "soft",
+    "sensory",
+    "unhurried",
+    "like a friend describing a scent, not a salesperson"
+  ],
+  "tagline": "Bloom, bottled.",
+  "voice_examples": [
+    "Green fig and white rose, worn close.",
+    "A garden after rain."
+  ],
+  "products": [
+    {
+      "name": "Verdant No. 1",
+      "type": "Eau de Parfum",
+      "size": "50ml",
+      "notes": [
+        "white rose",
+        "green fig",
+        "amber"
+      ],
+      "price": "TB",
+      "images": [
+        "inputs/product-2.png.png"
+      ],
+      "description": "Twisted green bottle, black cap, sand backdrop"
+    },
+    {
+      "name": "Amoureux Bleu",
+      "type": "Eau de Parfum",
+      "size": "150ml",
+      "notes": "TB",
+      "price": "TB",
+      "images": [
+        "inputs/product-4.png.png"
+      ],
+      "description": "Green bottle with black knurled cap, amber backdrop. Ads showing it must name it Amoureux Bleu, never Verdant No. 1."
+    }
+  ],
+  "mood_images": [
+    "inputs/product-1.png.png",
+    "inputs/product-3.png.png"
+  ],
+  "lifestyle_images": {
+    "files": [
+      "inputs/lifestyle-1.png.png",
+      "inputs/lifestyle-2.png.png"
+    ],
+    "usage": "Practice use only"
+  },
+  "show_price": false,
+  "approved_claims": [
+    "Verdant No. 1, Eau de Parfum",
+    "Verdant No. 1, 50ml",
+    "Verdant No. 1: notes of white rose, green fig and amber",
+    "Amoureux Bleu, Eau de Parfum",
+    "Amoureux Bleu, 150ml"
+  ],
+  "offers": [
+    {
+      "text": "Complimentary gift wrap",
+      "end_date": "2026-12-31",
+      "display": "until 31 December 2026"
+    }
+  ],
+  "claims_to_avoid": [
+    "long-lasting or any number of hours",
+    "natural",
+    "organic",
+    "any skin or health claim"
+  ],
+  "banned_words": [
+    "ultimate",
+    "game-changing",
+    "must-have",
+    "irresistible",
+    "natural",
+    "organic",
+    "!"
+  ],
+  "cta_options": [
+    "Discover Verdant",
+    "Find your scent",
+    "Shop now"
+  ],
+  "default_style_pack": "refined",
+  "preferred_layouts": [
+    "product-hero",
+    "full-bleed"
+  ],
+  "layout_notes": [
+    "split works with a Deep Fern panel",
+    "badge-offer only for real offers, such as the gift wrap"
+  ],
+  "imagery_rules": [
+    "Warm, natural light with soft shadows. Glass should glow green.",
+    "Backdrops: peach, sand, amber or deep green. Never pure white.",
+    "People relaxed and candid, eyes often closed or looking away, with real flowers. No heavy retouching.",
+    "Texture welcome: netting, petals, linen, water.",
+    "AI scenes allowed around the real bottle. Never change the bottle shape, cap or label."
+  ]
+}
