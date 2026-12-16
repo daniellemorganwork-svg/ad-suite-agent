@@ -10,6 +10,7 @@ Requested directly by Danielle on 2026-12-16, so the concept checkpoint is cover
 ## C2: Verdant No. 1, full bleed
 - Layout: full-bleed. Style pack: refined. Text: bottom-left.
 - Reason: the sand backdrop and green glass carry the mood on their own. The bottle fills the centre, so the copy sits low with the scrim behind it.
+- Placement (Danielle, 2026-12-16): the headline covered the bottle, so the bottle moved into the right 60% and up (image_place 70% 38%, image_scale 0.65). The bottle is wide, so at full size the left column was too narrow for a 4-word headline. The copy sits below and left of it on plain sand.
 
 ## C3: Amoureux Bleu, full bleed
 - Layout: full-bleed. Style pack: refined. Text: bottom-left.

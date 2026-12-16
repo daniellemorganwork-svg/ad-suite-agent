@@ -101,18 +101,35 @@ window.__ready = (async () => {
           for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) {
             const i = (yy * p.w + xx) * 4; sum[0] += p.d[i]; sum[1] += p.d[i + 1]; sum[2] += p.d[i + 2]; n++;
           }
-          return `rgb(${sum.map((v) => Math.round(v / Math.max(1, n))).join(" ")})`;
+          return sum.map((v) => v / Math.max(1, n));
         };
+        // Top and bottom gaps: one colour, the median of that edge. Extending column by column would drag
+        // anything touching the edge (a reflection, a shadow) down the canvas as a streak.
+        const median = (iy) => {
+          const ch = [[], [], []];
+          for (let xx = 0; xx < p.w; xx += 2) for (let yy = iy; yy < iy + 8; yy++) {
+            const i = (yy * p.w + xx) * 4; ch[0].push(p.d[i]); ch[1].push(p.d[i + 1]); ch[2].push(p.d[i + 2]);
+          }
+          return ch.map((c) => c.sort((m, n) => m - n)[c.length >> 1]);
+        };
+        const rgbs = (c) => `rgb(${c.map(Math.round).join(" ")})`;
+        const mix = (a, b, f) => a.map((v, i) => v + (b[i] - v) * f);
+        const T = sides.includes("top") ? median(inset) : null;
+        const B = sides.includes("bottom") ? median(p.h - inset - 8) : null;
+        if (T) { x.fillStyle = rgbs(T); x.fillRect(0, 0, W, top + FEATHER); }
+        if (B) { x.fillStyle = rgbs(B); x.fillRect(0, top + h - FEATHER, W, H); }
+        // Left and right gaps: extend the photo's edge row by row, easing into the top and bottom colours
+        // over twice the feather distance, so the joins have no visible line
         const STEP = 4, SPAN = 24; // canvas px per band; natural px averaged along the edge
+        const ease = (y, c) => {
+          if (T && y < top + FEATHER * 2) c = mix(c, T, clamp((top + FEATHER * 2 - y) / (FEATHER * 2), 0, 1));
+          if (B && y > top + h - FEATHER * 2) c = mix(c, B, clamp((y - (top + h - FEATHER * 2)) / (FEATHER * 2), 0, 1));
+          return rgbs(c);
+        };
         for (let y = 0; y < H; y += STEP) {
           const iy = (y - top) / k - SPAN / 2;
-          if (sides.includes("left")) { x.fillStyle = block(inset, iy, 8, SPAN); x.fillRect(0, y, left + FEATHER, STEP); }
-          if (sides.includes("right")) { x.fillStyle = block(p.w - inset - 8, iy, 8, SPAN); x.fillRect(left + w - FEATHER, y, W, STEP); }
-        }
-        for (let xx = 0; xx < W; xx += STEP) {
-          const ix = (xx - left) / k - SPAN / 2;
-          if (sides.includes("top")) { x.fillStyle = block(ix, inset, SPAN, 8); x.fillRect(xx, 0, STEP, top + FEATHER); }
-          if (sides.includes("bottom")) { x.fillStyle = block(ix, p.h - inset - 8, SPAN, 8); x.fillRect(xx, top + h - FEATHER, STEP, H); }
+          if (sides.includes("left")) { x.fillStyle = ease(y, block(inset, iy, 8, SPAN)); x.fillRect(0, y, left + FEATHER, STEP); }
+          if (sides.includes("right")) { x.fillStyle = ease(y, block(p.w - inset - 8, iy, 8, SPAN)); x.fillRect(left + w - FEATHER, y, W, STEP); }
         }
         const ad = document.querySelector(".ad");
         ad.style.background = `url(${c.toDataURL()}) 0 0 / 100% 100% no-repeat`;
@@ -128,7 +145,11 @@ window.__ready = (async () => {
       const main = document.querySelector("main");
       const room = main.classList.contains("pos-bottom-left") ? pLeft - margin - gap
         : main.classList.contains("pos-bottom-right") ? W - pRight - margin - gap : null;
-      if (room !== null && room > 200 * s) copy.style.maxWidth = `${Math.min(room, copy.getBoundingClientRect().width || room)}px`;
+      // Only narrow the copy if the product reaches down (or up) into the copy's rows
+      const cr = copy.getBoundingClientRect();
+      const pTop = top + subj.box[1] * h, pBottom = top + subj.box[3] * h;
+      const sharesRows = pBottom > cr.top && pTop < cr.bottom;
+      if (sharesRows && room !== null && room > 200 * s) copy.style.maxWidth = `${Math.min(room, copy.getBoundingClientRect().width || room)}px`;
       info.copyRoom = room && Math.round(room);
     }
     info.placed = { left: Math.round(left), top: Math.round(top), width: Math.round(w), height: Math.round(h), sides };

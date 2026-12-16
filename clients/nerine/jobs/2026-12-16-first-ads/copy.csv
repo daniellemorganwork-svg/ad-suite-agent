@@ -1,4 +1,4 @@
 concept,variant,tests,layout,style_pack,text_position,size,image,eyebrow,headline,button,badge,fine_print,image_focus,image_place,image_scale
 C1,V1,baseline,product-hero,refined,bottom-right,1080x1350,inputs/product-2.png.png,Verdant No. 1,Green fig and white rose.,Discover Verdant,,,,,
-C2,V1,baseline,full-bleed,refined,bottom-left,1080x1350,inputs/product-2.png.png,Verdant No. 1,A garden after rain.,Shop now,,,,,
+C2,V1,baseline,full-bleed,refined,bottom-left,1080x1350,inputs/product-2.png.png,Verdant No. 1,A garden after rain.,Shop now,,,50% 50%,70% 38%,0.65
 C3,V1,baseline,full-bleed,refined,bottom-left,1080x1350,inputs/product-4.png.png,Amoureux Bleu,"Bloom, bottled.",Find your scent,,,48% 52%,72% 52%,1
