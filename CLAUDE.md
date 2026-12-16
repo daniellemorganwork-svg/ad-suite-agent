@@ -31,12 +31,13 @@
 - Keep headlines short enough for the template. The render script's length warning is the final check.
 
 ## Layouts and style packs
-- Layouts: product-hero (cut-out product on brand colour), full-bleed (image fills the canvas, scrim behind text), split (image half, brand-colour text panel half, stacked on 9:16) and badge-offer (full-bleed plus a badge for an offer, date or platform line).
+- Layouts: product-hero (cut-out product on brand colour), full-bleed (image fills the canvas, scrim behind text), split (image and brand-colour text panel: stacked 60/40 on 4:5 and 9:16, side by side 55/45 on 1:1) and badge-offer (full-bleed plus a badge for an offer, date or platform line).
 - Style packs set fonts, weights, letter case, letter spacing, button shape, scrim strength and badge style. Brand colours and fonts from brand.json always override the pack.
 - Choose the layout and style pack per concept based on the client category, the image and the angle.
 - State the chosen layout, style pack and the reason for each concept in concepts.md. Danielle can override them at the concept checkpoint.
-- copy.csv columns: concept, variant, tests, layout, style_pack, text_position, size, image, eyebrow, headline, button, badge, fine_print. text_position is bottom-left, bottom-right or centre. size can list several sizes separated by spaces, e.g. "1080x1080 1080x1350 1080x1920".
+- copy.csv columns: concept, variant, tests, layout, style_pack, text_position, size, image, eyebrow, headline, button, badge, fine_print, image_focus. image_focus is the subject's position in the image ("x% y%"), used to keep it centred when cropped. text_position is bottom-left, bottom-right or centre. size can list several sizes separated by spaces, e.g. "1080x1080 1080x1350 1080x1920".
 - Minimum text sizes at 1080 width: eyebrow 26px, button 26px, badge 28px, fine print 20px at 70% opacity or more. templates/_shared/qa.js checks these on every render.
+- Split panels: the copy must fill at least 50% of the panel's usable height on 4:5 and 9:16, and 35% on 1:1. The headline is scaled to about 80% of the panel width, 2 to 3 lines, max 96px.
 - After rendering, make a contact sheet per size with scripts/contact-sheet.mjs. It flags any render that failed a check.
 
 ## Variants and testing

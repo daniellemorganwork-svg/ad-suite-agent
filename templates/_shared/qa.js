@@ -54,6 +54,18 @@ document.fonts.ready.then(() => {
     if (op < 0.7) q.faint.push(`fine-print opacity ${Math.round(op * 100)}% (min 70%)`);
   }
 
+  // Text panel (split): the copy should fill at least half the panel's usable height
+  // (panel height minus its padding, which holds the safe margins and 9:16 UI zones)
+  const panel = document.querySelector(".panel");
+  const copyBlock = document.querySelector(".copy");
+  if (panel && copyBlock) {
+    const ps = getComputedStyle(panel);
+    const usable = panel.clientHeight - parseFloat(ps.paddingTop) - parseFloat(ps.paddingBottom);
+    q.panelFill = +(copyBlock.getBoundingClientRect().height / usable).toFixed(2);
+    q.headlineWidthShare = +(document.querySelector(".headline").getBoundingClientRect().width / panel.clientWidth).toFixed(2);
+    q.headlinePx = Math.round(parseFloat(getComputedStyle(document.querySelector(".headline")).fontSize) / s);
+  }
+
   const badge = document.querySelector(".badge");
   if (badge) q.badgeOverflow = badge.scrollHeight > badge.clientHeight + 1 || badge.scrollWidth > badge.clientWidth + 1;
 

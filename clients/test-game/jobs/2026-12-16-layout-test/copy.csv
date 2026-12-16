@@ -1,5 +1,5 @@
-concept,variant,tests,layout,style_pack,text_position,size,image,eyebrow,headline,button,badge,fine_print
-C1,V1,layout: product-hero,product-hero,clean,bottom-right,1080x1080 1080x1350 1080x1920,inputs/emblem-placeholder.svg,A dark fantasy RPG,The crown is hollow,Wishlist now,,
-C2,V1,layout: full-bleed,full-bleed,bold,centre,1080x1080 1080x1350 1080x1920,inputs/background-placeholder.svg,A dark fantasy RPG,The crown is hollow,Wishlist now,,
-C3,V1,layout: split,split,refined,bottom-left,1080x1080 1080x1350 1080x1920,inputs/background-placeholder.svg,A dark fantasy RPG,The crown is hollow,Wishlist now,,
-C4,V1,layout: badge-offer,badge-offer,bold,bottom-left,1080x1080 1080x1350 1080x1920,inputs/background-placeholder.svg,A dark fantasy RPG,The crown is hollow,Wishlist now,Date TB,Platforms TB
+concept,variant,tests,layout,style_pack,text_position,size,image,eyebrow,headline,button,badge,fine_print,image_focus
+C1,V1,layout: product-hero,product-hero,clean,bottom-right,1080x1080 1080x1350 1080x1920,inputs/emblem-placeholder.svg,A dark fantasy RPG,The crown is hollow,Wishlist now,,,
+C2,V1,layout: full-bleed,full-bleed,bold,centre,1080x1080 1080x1350 1080x1920,inputs/background-placeholder.svg,A dark fantasy RPG,The crown is hollow,Wishlist now,,,
+C3,V1,layout: split,split,refined,bottom-left,1080x1080 1080x1350 1080x1920,inputs/background-placeholder.svg,A dark fantasy RPG,The crown is hollow,Wishlist now,,,50% 33%
+C4,V1,layout: badge-offer,badge-offer,bold,bottom-left,1080x1080 1080x1350 1080x1920,inputs/background-placeholder.svg,A dark fantasy RPG,The crown is hollow,Wishlist now,Date TB,Platforms TB,

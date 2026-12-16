@@ -11,6 +11,8 @@
 //   text_position: bottom-left | bottom-right | centre
 //   image:         path inside the client folder, e.g. inputs/product.png
 //   badge:         badge-offer only
+//   fine_print:    optional terms line under the button
+//   image_focus:   optional "x% y%" of the subject in the image; split keeps it centred in the crop
 //
 // Style pack sets type and shapes. brand.json colours and fonts always override the pack.
 import { readFileSync, writeFileSync, existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
@@ -171,7 +173,7 @@ try {
       VARS: varsCss,
       BASE_CSS: baseCss,
       QA_SCRIPT: qaJs,
-      BODY_CLASS: [debug && "debug", story && "story"].filter(Boolean).join(" "),
+      BODY_CLASS: [debug && "debug", story && "story", height / width <= 1.1 && "square"].filter(Boolean).join(" "),
       POSITION: position,
       ALIGN: position === "bottom-left" ? "left" : position === "centre" ? "centre" : "right",
       LOGO: clientAsset(logo),
@@ -183,6 +185,7 @@ try {
       BUTTON: esc(row.button),
       BADGE: esc(row.badge),
       FINE_PRINT: esc(row.fine_print),
+      IMAGE_FOCUS: esc(row.image_focus || "50% 50%"),
     };
 
     let html = readFileSync(join(root, "templates", layout, "template.html"), "utf8");
@@ -209,6 +212,13 @@ try {
       // a wide product that already spans 60%+ of the canvas width counts as big enough
       if (layout === "product-hero" && qa.productHeight < minProduct && qa.productWidthShare < 0.6) warn(`product is only ${qa.productHeight}px tall (min ${minProduct}px)`);
       if (qa.badgeOverflow) warn("badge text does not fit the badge");
+      if (qa.panelFill != null) {
+        // 1:1 panels are tall and narrow, so the bar is lower there
+        const minFill = height / width <= 1.1 ? 0.35 : 0.5;
+        if (qa.panelFill < minFill) warn(`copy fills only ${Math.round(qa.panelFill * 100)}% of the panel height (min ${minFill * 100}%)`);
+        if (qa.panelFill > 1.01) warn(`copy overflows the panel (${Math.round(qa.panelFill * 100)}%)`);
+        console.log(`  panel: copy fills ${Math.round(qa.panelFill * 100)}% of height, headline ${qa.headlinePx}px, ${qa.headlineLines} lines, ${Math.round(qa.headlineWidthShare * 100)}% of panel width`);
+      }
       for (const t of qa.tooSmall ?? []) warn(`text too small: ${t}`);
       for (const f of qa.faint ?? []) warn(`text too faint: ${f}`);
     }

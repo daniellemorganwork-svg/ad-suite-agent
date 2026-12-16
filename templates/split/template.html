@@ -4,58 +4,115 @@
 <meta charset="utf-8">
 <title>split</title>
 <!--
-  split: image on one half, solid brand-colour text panel on the other.
-  1:1 and 4:5: side by side. 9:16: stacked, image on top and panel below.
-  text_position: bottom-right or centre = panel on the right, bottom-left = panel on the left.
-  Logo sits top of the panel; copy is left-aligned and centred top to bottom in the space below it.
+  split: image on one part, solid brand-colour text panel on the other.
+  4:5 and 9:16: stacked, image 60% on top, panel 40% below.
+  1:1: side by side, image 55% (the larger side), panel 45%.
+    text_position bottom-right or centre = panel on the right, bottom-left = panel on the left.
+  Logo: always top-left of the canvas, over the image where the image is there (with a light scrim).
+  Image crop: keeps the subject centred. Set its position with the copy.csv image_focus column ("x% y%").
+  Headline: scaled by script to fill about 80% of the panel width in 2 to 3 lines, max 96px.
 -->
 <style>
 {{VARS}}
 {{BASE_CSS}}
-  :root { --headline-base: 72px; --inner: calc(56px * var(--s)); }
+  :root { --headline-base: 72px; --gutter: calc(24px * var(--s)); }
 
-  .ad { display: flex; flex-direction: row; background: var(--panel); }
-  .pos-bottom-left .ad, .ad.pos-bottom-left { flex-direction: row-reverse; }
+  .ad { display: flex; flex-direction: column; background: var(--panel); }
 
-  .media { flex: 1 1 50%; position: relative; overflow: hidden; }
+  .media { flex: 0 0 60%; position: relative; overflow: hidden; }
   .media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  /* light top scrim so the logo reads over the image */
+  .media::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgb(var(--scrim-rgb) / calc(var(--scrim) * 0.45)) 0%, transparent 28%);
+  }
+
+  .logo { position: absolute; top: var(--pad-top); left: var(--margin); z-index: 4; }
 
   .panel {
-    flex: 1 1 50%;
+    flex: 1 1 auto;
     display: flex;
     flex-direction: column;
+    justify-content: center;              /* copy centred top to bottom */
+    min-height: 0;
     background: var(--panel);
     color: var(--panel-text);
-    padding: var(--pad-top) var(--margin) var(--pad-bottom) var(--inner);
+    padding: calc(48px * var(--s)) var(--margin) var(--pad-bottom);
   }
-  .ad.pos-bottom-left .panel { padding: var(--pad-top) var(--inner) var(--pad-bottom) var(--margin); }
-  /* Copy is centred top to bottom in the panel, so the empty space splits evenly above and below it.
-     (Tested against grouping the logo above the copy: that left a large empty block at the top.) */
-  .fill { flex: 1 1 auto; }
   .copy { flex: none; }
   .button { background: var(--panel-text); color: var(--panel); }
 
-  /* 9:16: stack image above panel */
-  .story .ad { flex-direction: column; }
-  .story .ad .panel { padding: calc(64px * var(--s)) var(--margin) var(--pad-bottom); }
+  /* 1:1: side by side, 55/45 */
+  .square .ad { flex-direction: row; }
+  .square .ad.pos-bottom-left { flex-direction: row-reverse; }
+  .square .media { flex: 0 0 55%; }
+  .square .panel { padding: var(--pad-top) var(--margin) var(--pad-bottom) var(--gutter); }
+  /* panel on the left: it sits under the logo, so clear the logo */
+  .square .ad.pos-bottom-left .panel {
+    padding: calc(var(--pad-top) + 96px * var(--s)) var(--gutter) var(--pad-bottom) var(--margin);
+  }
 </style>
 </head>
 <body class="{{BODY_CLASS}}">
   <main class="ad pos-{{POSITION}}">
-    <section class="media"><img src="{{IMAGE}}" alt="{{IMAGE_ALT}}"></section>
+    <section class="media"><img class="photo" src="{{IMAGE}}" alt="{{IMAGE_ALT}}" data-focus="{{IMAGE_FOCUS}}"></section>
     <section class="panel">
-      <header class="logo"><img src="{{LOGO}}" alt="{{LOGO_ALT}}"></header>
-      <div class="fill"></div>
       <footer class="copy align-left">
         <p class="eyebrow">{{EYEBROW}}</p>
         <h1 class="headline">{{HEADLINE}}</h1>
         <span class="button">{{BUTTON}}</span>
         <p class="fine-print">{{FINE_PRINT}}</p>
       </footer>
-      <div class="fill after"></div>
     </section>
+    <header class="logo"><img src="{{LOGO}}" alt="{{LOGO_ALT}}"></header>
     <div class="safe"></div>
   </main>
+  <script>
+  // Runs before the QA script (registered first), so QA measures the fitted layout.
+  document.fonts.ready.then(() => {
+    const s = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--s")) || 1;
+
+    // 1. Crop: put the subject (image_focus) in the centre of the image area, without showing past the edges.
+    const img = document.querySelector(".photo");
+    const fit = () => {
+      const box = img.getBoundingClientRect();
+      const nw = img.naturalWidth, nh = img.naturalHeight;
+      if (!nw || !nh) return;
+      const [fx, fy] = (img.dataset.focus || "50% 50%").split(/\s+/).map((v) => parseFloat(v) / 100);
+      const k = Math.max(box.width / nw, box.height / nh);
+      const iw = nw * k, ih = nh * k;
+      const clamp = (v, min) => Math.min(0, Math.max(min, v));
+      const x = clamp(box.width / 2 - fx * iw, box.width - iw);
+      const y = clamp(box.height / 2 - fy * ih, box.height - ih);
+      img.style.objectPosition = `${x}px ${y}px`;
+    };
+    img.complete ? fit() : img.addEventListener("load", fit);
+
+    // 2. Headline: as large as possible up to 96px, 2 to 3 lines, about 80% of the panel width,
+    //    without the copy overflowing the panel.
+    const panel = document.querySelector(".panel");
+    const copy = document.querySelector(".copy");
+    const h = document.querySelector(".headline");
+    const ps = getComputedStyle(panel);
+    const innerW = panel.clientWidth - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight);
+    const innerH = panel.clientHeight - parseFloat(ps.paddingTop) - parseFloat(ps.paddingBottom);
+    const targetW = Math.min(panel.clientWidth * 0.8, innerW);
+    const lines = () => Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight));
+    h.style.maxWidth = `${targetW}px`;
+    h.style.width = `${targetW}px`;
+    let size = 96 * s;
+    const minSize = 48 * s;
+    for (; size >= minSize; size -= 2 * s) {
+      h.style.fontSize = `${size}px`;
+      if (lines() <= 3 && copy.getBoundingClientRect().height <= innerH) break;
+    }
+    // Never one long line: narrow the measure until it breaks into two balanced lines.
+    if (lines() === 1 && h.textContent.trim().includes(" ")) {
+      let w = targetW;
+      while (lines() === 1 && w > targetW * 0.4) { w -= 8 * s; h.style.width = h.style.maxWidth = `${w}px`; }
+    }
+  });
+  </script>
   <script>{{QA_SCRIPT}}</script>
 </body>
 </html>
