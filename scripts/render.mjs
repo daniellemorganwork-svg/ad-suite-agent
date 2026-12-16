@@ -267,7 +267,8 @@ try {
     else {
       const qa = JSON.parse(unesc(qaMatch[1]));
       if (qa.headlineLines > 3) warn(`headline runs to ${qa.headlineLines} lines (max 3)`);
-      if (qa.headlineWords > 1 && qa.headlineLines >= qa.headlineWords) warn("headline is one word per line");
+      // Stacked single words read badly from 3 words up; a 2-word headline on 2 lines is fine
+      if (qa.headlineWords > 2 && qa.headlineLines >= qa.headlineWords) warn("headline is one word per line");
       if (qa.outsideSafe?.length) warn(`outside the safe area: ${qa.outsideSafe.join(", ")}`);
       if (qa.overlap?.length) warn(`text overlaps the product: ${qa.overlap.join(", ")}`);
       if (qa.headlineOnProduct > 0.1) warn(`headline overlaps the product by ${Math.round(qa.headlineOnProduct * 100)}% (max 10%)`);
