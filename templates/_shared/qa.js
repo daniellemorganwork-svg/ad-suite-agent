@@ -1,5 +1,6 @@
 // Layout QA, inlined into every render. Writes results to <body data-qa="..."> for render.mjs to read.
-document.fonts.ready.then(() => {
+// Waits for image.js and logo.js (window.__ready) so it measures the final layout.
+(window.__ready ?? document.fonts.ready).then(() => {
   const root = getComputedStyle(document.documentElement);
   const s = parseFloat(root.getPropertyValue("--s")) || 1;
   const tol = 10 * s; // allows for letter-spacing and glyph overhang
@@ -64,6 +65,31 @@ document.fonts.ready.then(() => {
     q.panelFill = +(copyBlock.getBoundingClientRect().height / usable).toFixed(2);
     q.headlineWidthShare = +(document.querySelector(".headline").getBoundingClientRect().width / panel.clientWidth).toFixed(2);
     q.headlinePx = Math.round(parseFloat(getComputedStyle(document.querySelector(".headline")).fontSize) / s);
+  }
+
+  // Headline over the main product: brand.json gives the product's box in its photo (subject_box, in %).
+  // Map it onto the canvas through the image's object-fit and position, and measure how much of the headline covers it.
+  const subj = window.__SUBJECT;
+  const photo = document.querySelector(".bg, .media img, .product");
+  if (subj && photo && h) {
+    const box = photo.getBoundingClientRect();
+    const st = getComputedStyle(photo);
+    const nw = photo.naturalWidth, nh = photo.naturalHeight;
+    let kx, ky, ox = 0, oy = 0;
+    if (st.objectFit === "fill") { kx = box.width / nw; ky = box.height / nh; }
+    else {
+      kx = ky = (st.objectFit === "contain" ? Math.min : Math.max)(box.width / nw, box.height / nh);
+      const pos = st.objectPosition.split(" ");
+      const off = (v, free) => (v.endsWith("%") ? (parseFloat(v) / 100) * free : parseFloat(v));
+      ox = off(pos[0], box.width - nw * kx); oy = off(pos[1] ?? "50%", box.height - nh * ky);
+    }
+    const [x1, y1, x2, y2] = subj.box;
+    const p = { left: box.left + ox + x1 * nw * kx, right: box.left + ox + x2 * nw * kx, top: box.top + oy + y1 * nh * ky, bottom: box.top + oy + y2 * nh * ky };
+    const r = h.getBoundingClientRect();
+    const ix = Math.max(0, Math.min(r.right, p.right) - Math.max(r.left, p.left));
+    const iy = Math.max(0, Math.min(r.bottom, p.bottom) - Math.max(r.top, p.top));
+    q.headlineOnProduct = +((ix * iy) / (r.width * r.height)).toFixed(2);
+    q.productBox = [p.left, p.top, p.right, p.bottom].map((v) => Math.round(v / s));
   }
 
   const badge = document.querySelector(".badge");

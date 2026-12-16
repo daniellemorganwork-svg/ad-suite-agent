@@ -13,6 +13,12 @@
 //   badge:         badge-offer only
 //   fine_print:    optional terms line under the button
 //   image_focus:   optional "x% y%" of the subject in the image; split keeps it centred in the crop
+//   image_place:   optional, full-bleed and badge-offer: "x% y%" on the canvas where the image_focus point lands.
+//                  Uncovered canvas takes the photo's edge colour and the photo's inner edges fade out (60px).
+//   image_scale:   optional, with image_place: size as a multiple of the cover size (default 1)
+//
+// product-hero with a photo that is not transparent: the ad background becomes the photo's edge colour and
+// the photo edges fade out (60px), so the product sits in the scene, not in a frame. Automatic.
 //
 // Style pack sets type and shapes. brand.json colours and fonts always override the pack.
 import { readFileSync, writeFileSync, existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
@@ -71,6 +77,8 @@ const starburst = (points = 18, inner = 0.84) => {
 const baseCss = readFileSync(join(root, "templates", "_shared", "base.css"), "utf8");
 const qaJs = readFileSync(join(root, "templates", "_shared", "qa.js"), "utf8");
 const logoJs = readFileSync(join(root, "templates", "_shared", "logo.js"), "utf8");
+const imageJs = readFileSync(join(root, "templates", "_shared", "image.js"), "utf8");
+const logoFlags = [];
 const chrome = findChrome();
 const outDir = join(jobDir, debug ? "raw" : "final");
 mkdirSync(outDir, { recursive: true });
@@ -192,19 +200,29 @@ try {
     const varsCss = (fontFaces ? fontFaces + "\n" : "") + `  :root {\n${Object.entries(vars).map(([k, v]) => `    ${k}: ${v};`).join("\n")}\n  }`;
 
     const onImage = layout === "full-bleed" || layout === "badge-offer";
+    const pct = (v) => String(v).trim().split(/\s+/).map((p) => parseFloat(p) / 100);
+    let placeJs = "";
+    if (row.image_place) {
+      if (!onImage) warn("image_place only works with full-bleed and badge-offer");
+      else placeJs = `window.__PLACE = ${JSON.stringify({ focus: pct(row.image_focus || "50% 50%"), place: pct(row.image_place), scale: Number(row.image_scale) || 1 })};\n`;
+    }
+    const subjectBox = shown?.subject_box && !isTB(shown.subject_box) ? pct(shown.subject_box) : null;
+    const subjectJs = subjectBox ? `window.__SUBJECT = ${JSON.stringify({ box: subjectBox })};\n` : "";
+    const hasLogoVariants = Array.isArray(brand.logo_variants) && brand.logo_variants.length > 0;
     const logo = onImage && brand.logo_on_image ? brand.logo_on_image : brand.logo;
     const tokens = {
       VARS: varsCss,
       BASE_CSS: baseCss,
       // Logo picker runs first when the brand has alternative logo versions
-      QA_SCRIPT: (Array.isArray(brand.logo_variants) && brand.logo_variants.length
+      QA_SCRIPT: placeJs + subjectJs + imageJs + "\n" + (hasLogoVariants
         ? `window.__LOGO = ${JSON.stringify({
             colour: brand.logo_colour,
             min: brand.logo_min_contrast ?? 3,
             variants: brand.logo_variants.map((v) => ({ src: clientAsset(v.file), colour: v.colour, name: v.name ?? basename(v.file) })),
           })};\n` + logoJs + "\n"
         : "") + qaJs,
-      BODY_CLASS: [debug && "debug", story && "story", height / width <= 1.1 && "square"].filter(Boolean).join(" "),
+      // logo-picker: brands with logo versions get no scrim or gradient behind the logo
+      BODY_CLASS: [debug && "debug", story && "story", height / width <= 1.1 && "square", hasLogoVariants && "logo-picker"].filter(Boolean).join(" "),
       POSITION: position,
       ALIGN: position === "bottom-left" ? "left" : position === "centre" ? "centre" : "right",
       LOGO: clientAsset(logo),
@@ -236,9 +254,15 @@ try {
     let logoUsed = null;
     if (logoMatch) {
       logoUsed = JSON.parse(unesc(logoMatch[1]));
-      console.log(`  logo: ${logoUsed.used} (${logoUsed.ratio}:1 on ${logoUsed.on} ${logoUsed.bg}${logoUsed.scrim ? `, with a ${Math.round(logoUsed.scrim * 100)}% soft scrim` : ""}; default alone was ${logoUsed.default_ratio}:1)`);
-      if (logoUsed.ratio < (brand.logo_min_contrast ?? 3)) warn(`logo contrast only ${logoUsed.ratio}:1, even with the best version`);
-    } else if (Array.isArray(brand.logo_variants) && brand.logo_variants.length) warn("logo picker did not run");
+      const all = Object.entries(logoUsed.all).map(([k, v]) => `${k} ${v}`).join(", ");
+      console.log(`  logo: ${logoUsed.used} ${logoUsed.ratio}:1 on ${logoUsed.on} ${logoUsed.bg} (${all})`);
+      const min = brand.logo_min_contrast ?? 3;
+      if (logoUsed.ratio < min) {
+        // No scrim is added behind the logo: flag it for review instead
+        note(`logo contrast only ${logoUsed.ratio}:1 (min ${min}:1), even with the best version. Flagged in review-notes.md`);
+        logoFlags.push(`- ${name}.png: best logo version (${logoUsed.used}) reaches only ${logoUsed.ratio}:1 on ${logoUsed.bg}, below ${min}:1. All versions: ${all}.`);
+      }
+    } else if (hasLogoVariants) warn("logo picker did not run");
     if (!qaMatch) warn("layout QA did not run");
     else {
       const qa = JSON.parse(unesc(qaMatch[1]));
@@ -246,6 +270,8 @@ try {
       if (qa.headlineWords > 1 && qa.headlineLines >= qa.headlineWords) warn("headline is one word per line");
       if (qa.outsideSafe?.length) warn(`outside the safe area: ${qa.outsideSafe.join(", ")}`);
       if (qa.overlap?.length) warn(`text overlaps the product: ${qa.overlap.join(", ")}`);
+      if (qa.headlineOnProduct > 0.1) warn(`headline overlaps the product by ${Math.round(qa.headlineOnProduct * 100)}% (max 10%)`);
+      else if (qa.headlineOnProduct != null) console.log(`  headline over product: ${Math.round(qa.headlineOnProduct * 100)}%`);
       // product should fill about 44% of the canvas height (600px on 1080x1350)
       const minProduct = Math.round((0.444 * height) / s);
       // a wide product that already spans 60%+ of the canvas width counts as big enough
@@ -272,6 +298,16 @@ try {
 if (!debug) {
   mkdirSync(join(jobDir, "raw"), { recursive: true });
   writeFileSync(join(jobDir, "raw", "qa.json"), JSON.stringify(report, null, 2) + "\n");
+  // Logo contrast flags go into review-notes.md, in a section the render rewrites each time
+  const notesPath = join(jobDir, "review-notes.md");
+  if (existsSync(notesPath) || logoFlags.length) {
+    const head = "## Render flags (written by render.mjs)";
+    let md = existsSync(notesPath) ? readFileSync(notesPath, "utf8") : "# Review notes\n";
+    const at = md.indexOf(head);
+    if (at >= 0) md = md.slice(0, at).trimEnd() + "\n";
+    if (logoFlags.length) md = md.trimEnd() + `\n\n${head}\n\nLogo contrast below the minimum. No scrim is added behind the logo, so these need a decision.\n\n${logoFlags.join("\n")}\n`;
+    writeFileSync(notesPath, md);
+  }
 }
 if (warnings) console.warn(`${warnings} failed check(s). Look at the renders before calling them done.`);
 else console.log("All layout checks passed. Look at the renders before calling them done.");

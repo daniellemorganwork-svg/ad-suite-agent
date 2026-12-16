@@ -19,6 +19,11 @@
       "name": "petal-cream",
       "file": "inputs/logo-petal-cream.png",
       "colour": "#EEDACE"
+    },
+    {
+      "name": "ink",
+      "file": "inputs/logo-dark.png",
+      "colour": "#12130E"
     }
   ],
   "logo_min_contrast": 3,
@@ -26,12 +31,12 @@
   "logo_rules": [
     "Single serif N with a flower above it, in Olive Gold",
     "Use on Ink, Deep Fern or Petal Cream backgrounds",
-    "On busy photos, add a soft dark scrim behind it",
+    "Studio decision (Danielle, 2026-12-16): no scrim or gradient behind the logo. Pick the logo version with the best contrast instead.",
     "Clear space on every side at least the width of the flower",
     "Minimum 56px tall at 1080px wide",
     "Never stretch, recolour to bright colours, add shadows or outline",
     "Wordmark 'Nerine' may sit beside or below the N, in Cormorant Garamond, letter-spaced",
-    "Approved: Petal Cream version (inputs/logo-petal-cream.png) for dark or busy backgrounds. Render picks it automatically when the Olive Gold logo is below 3:1 against what sits behind it."
+    "Versions: Olive Gold (default), Petal Cream (client approved, for dark or busy backgrounds), Ink (inputs/logo-dark.png, made at Danielle's request; client approval TB). The render uses whichever has the best contrast against what sits behind the logo. Below 3:1 it is flagged in review-notes.md."
   ],
   "palette": {
     "Ink": "#12130E",
@@ -116,7 +121,8 @@
       "images": [
         "inputs/product-2.png.png"
       ],
-      "description": "Twisted green bottle, black cap, sand backdrop"
+      "description": "Twisted green bottle, black cap, sand backdrop",
+      "subject_box": "12% 8% 87% 93%"
     },
     {
       "name": "Amoureux Bleu",
@@ -127,7 +133,8 @@
       "images": [
         "inputs/product-4.png.png"
       ],
-      "description": "Green bottle with black knurled cap, amber backdrop. Ads showing it must name it Amoureux Bleu, never Verdant No. 1."
+      "description": "Green bottle with black knurled cap, amber backdrop. Ads showing it must name it Amoureux Bleu, never Verdant No. 1.",
+      "subject_box": "21% 11% 74% 92%"
     }
   ],
   "mood_images": [

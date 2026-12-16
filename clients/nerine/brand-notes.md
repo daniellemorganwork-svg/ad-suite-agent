@@ -18,7 +18,7 @@ Sources: inputs/Nerine Parfums Brand Guide.docx, 7 images and the client's answe
 - Pass: Ink on Amber 6.2:1, Ink on Petal Cream 13.8:1, Ink on Sand 9.5:1, Petal Cream on Deep Fern 8.9:1, Petal Cream on Ink 13.8:1.
 - Large headlines only: Petal Cream on Bottle Green 4.1:1, Ink on Bottle Green 3.4:1. Use Petal Cream on Deep Fern for small text instead.
 - Fail: Petal Cream on Amber 2.2:1 and white on Amber 3.0:1 (guide already says do not use). Olive Gold on Ink 2.7:1 (logo only, never text).
-- **Logo:** Olive Gold on Deep Fern is only 1.75:1. The client approved a Petal Cream logo for dark or busy backgrounds. The render measures what sits behind the logo and switches to Petal Cream automatically when Olive Gold is below 3:1.
+- **Logo:** Olive Gold on Deep Fern is only 1.75:1. There are three logo versions: Olive Gold, Petal Cream (client approved) and Ink. The render measures what sits behind the logo and uses whichever has the best contrast. No scrim or gradient goes behind the logo (Danielle, 2026-12-16). Below 3:1 it is flagged in the job's review-notes.md.
 
 ## Fonts
 - Headlines: Cormorant Garamond Medium (500) or SemiBold (600), sentence case, 2 to 3 lines.
@@ -29,8 +29,10 @@ Sources: inputs/Nerine Parfums Brand Guide.docx, 7 images and the client's answe
 ## Logo
 - Serif N with a flower above, Olive Gold. Original is 1080x1400 with transparent padding; inputs/logo-trimmed.png is a tight crop for templates.
 - Minimum 56px tall at 1080 wide. Templates use 80px (studio choice, above the minimum).
-- Clear space: the width of the flower on every side. On busy photos, a soft dark scrim behind it.
-- Approved Petal Cream version: inputs/logo-petal-cream.png, for dark or busy backgrounds. Used automatically when needed.
+- Clear space: the width of the flower on every side.
+- The guide suggests a soft dark scrim behind the logo on busy photos. Studio decision (Danielle, 2026-12-16): no scrims or gradients behind the logo. The best-contrast version is used instead.
+- Petal Cream version: inputs/logo-petal-cream.png, client approved for dark or busy backgrounds.
+- Ink version: inputs/logo-dark.png, made at Danielle's request for light backgrounds. Client approval TB.
 - Never stretch, recolour to bright colours, add shadows or outline.
 
 ## Voice
@@ -75,6 +77,7 @@ Sources: inputs/Nerine Parfums Brand Guide.docx, 7 images and the client's answe
 | lifestyle-2.png.png | 1080x1400 | Lifestyle (practice use only) | Soft hazy portrait, woman looking down at white flowers |
 | logo-trimmed.png | 561x998 | Logo (made here) | Tight crop of the Olive Gold logo |
 | logo-petal-cream.png | 561x998 | Logo (made here, approved) | Petal Cream version for dark or busy backgrounds |
+| logo-dark.png | 561x998 | Logo (made here, approval TB) | Ink version for light backgrounds |
 
 **Lifestyle photos are for practice use only.** Do not use them in live ads.
 
@@ -85,6 +88,7 @@ No scene images. None are under 1080px wide, but at 1400px tall they will be ups
 2. Amoureux Bleu notes.
 3. Gender, income and buying habits of the audience.
 4. Approved claims beyond the product facts above.
+5. Client approval of the Ink logo version (logo-dark.png).
 
 ## Answered by the client (2026-12-16)
 - Verdant No. 1 is the twisted green bottle on sand (product-2). Amoureux Bleu (product-4) is approved as a second product. Other bottles are mood shots only.

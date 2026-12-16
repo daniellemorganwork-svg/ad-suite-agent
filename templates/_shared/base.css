@@ -108,3 +108,7 @@ html, body { width: var(--w); height: var(--h); overflow: hidden; }
 }
 .debug .safe { outline: 2px dashed rgba(255, 0, 90, 0.8); }
 .debug .logo img, .debug .product, .debug .copy > *, .debug .badge { outline: 1px solid rgba(0, 140, 255, 0.9); }
+
+/* Brands with logo versions (logo_variants): the picker chooses a logo that reads on its own,
+   so no top scrim or gradient sits behind the logo (full-bleed, badge-offer, split) */
+.logo-picker .scrim::before, .logo-picker .media::after { background: none; }
