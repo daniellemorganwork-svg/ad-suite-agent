@@ -1,0 +1,27 @@
+{
+  "name": "Test Brand",
+  "status": "Test client for template checks only. Not a real brand.",
+  "category": "Luxury fragrance (test)",
+  "logo": "inputs/logo-placeholder.svg",
+  "colours": {
+    "background_top": "#f4efe9",
+    "background_bottom": "#e6ddd2",
+    "text": "#1f1b18",
+    "panel": "#d8cab8",
+    "panel_text": "#1f1b18",
+    "button_bg": "#1f1b18",
+    "button_text": "#f4efe9",
+    "button_on_image_bg": "#f4efe9",
+    "button_on_image_text": "#1f1b18",
+    "accent": "#7a5c3e",
+    "accent_text": "#f4efe9"
+  },
+  "fonts": {
+    "headline": "TB",
+    "body": "TB"
+  },
+  "tone": "TB",
+  "approved_claims": ["TB"],
+  "banned_words": ["TB"],
+  "cta_options": ["TB"]
+}

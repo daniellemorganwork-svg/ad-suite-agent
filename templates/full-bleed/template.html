@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>full-bleed</title>
+<!--
+  full-bleed: background image fills the canvas. A gradient scrim sits behind the text.
+  Copy position: bottom-left, bottom-right or centre. Scrim strength comes from the style pack.
+-->
+<style>
+{{VARS}}
+{{BASE_CSS}}
+  :root { --headline-base: 92px; }
+
+  .ad { background: #000; color: var(--on-image-text); }
+  .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .scrim { position: absolute; inset: 0; }
+  /* light top fade keeps the logo readable */
+  .scrim::before {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgb(var(--scrim-rgb) / calc(var(--scrim) * 0.45)) 0%, transparent 22%);
+  }
+  .pos-bottom-left .scrim, .pos-bottom-right .scrim {
+    background: linear-gradient(0deg,
+      rgb(var(--scrim-rgb) / var(--scrim)) 0%,
+      rgb(var(--scrim-rgb) / calc(var(--scrim) * 0.7)) 28%,
+      rgb(var(--scrim-rgb) / 0) 62%);
+  }
+  .pos-centre .scrim {
+    background: radial-gradient(ellipse 80% 50% at 50% 56%,
+      rgb(var(--scrim-rgb) / calc(var(--scrim) * 0.85)) 0%,
+      rgb(var(--scrim-rgb) / calc(var(--scrim) * 0.35)) 100%);
+  }
+
+  .content {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    padding: var(--pad-top) var(--margin) var(--pad-bottom);
+    z-index: 2;
+  }
+  .fill { flex: 1 1 auto; }
+  .copy { flex: none; max-width: calc(var(--w) * 0.62); }
+  .button { background: var(--btn-img-bg); color: var(--btn-img-text); }
+  .pos-bottom-right .copy { align-self: flex-end; }
+  .pos-bottom-left  .copy { align-self: flex-start; }
+  .pos-centre       .copy { align-self: center; max-width: calc(var(--w) * 0.8); }
+  .pos-centre .fill.after { flex: 1 1 auto; }
+  .pos-bottom-left .fill.after, .pos-bottom-right .fill.after { display: none; }
+</style>
+</head>
+<body class="{{BODY_CLASS}}">
+  <main class="ad pos-{{POSITION}}">
+    <img class="bg" src="{{IMAGE}}" alt="{{IMAGE_ALT}}">
+    <div class="scrim"></div>
+    <div class="content">
+      <header class="logo"><img src="{{LOGO}}" alt="{{LOGO_ALT}}"></header>
+      <div class="fill"></div>
+      <footer class="copy align-{{ALIGN}}">
+        <p class="eyebrow">{{EYEBROW}}</p>
+        <h1 class="headline">{{HEADLINE}}</h1>
+        <span class="button">{{BUTTON}}</span>
+        <p class="fine-print">{{FINE_PRINT}}</p>
+      </footer>
+      <div class="fill after"></div>
+    </div>
+    <div class="safe"></div>
+  </main>
+  <script>{{QA_SCRIPT}}</script>
+</body>
+</html>

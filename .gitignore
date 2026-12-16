@@ -1,0 +1,11 @@
+# Secrets
+.env
+.env.*
+
+# Dependencies
+node_modules/
+
+# Client source files and renders: never uploaded
+clients/*/inputs/
+clients/*/jobs/*/raw/
+clients/*/jobs/*/final/

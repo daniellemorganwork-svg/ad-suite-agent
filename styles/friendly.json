@@ -1,0 +1,14 @@
+{
+  "name": "friendly",
+  "description": "Warm and approachable. Rounded humanist sans in sentence case, pill buttons, medium scrim, tilted round sticker.",
+  "fonts": {
+    "headline": ["Nunito", "Candara", "Trebuchet MS", "Segoe UI", "sans-serif"],
+    "body": ["Nunito", "Candara", "Trebuchet MS", "Segoe UI", "sans-serif"]
+  },
+  "headline": { "weight": 700, "case": "none", "tracking": "-0.01em", "line_height": 1.0, "scale": 1.02, "stretch": "100%" },
+  "eyebrow": { "weight": 700, "case": "none", "tracking": "0.02em" },
+  "button": { "weight": 700, "case": "none", "tracking": "0.01em", "radius": 999 },
+  "scrim": 0.65,
+  "badge": { "shape": "circle", "fill": "accent", "border": 0, "rotate": -8, "size": 210, "font": "body", "weight": 700, "case": "none", "tracking": "0em", "text_size": 30 },
+  "colours": { "scrim": "#000000", "on_image_text": "#ffffff" }
+}

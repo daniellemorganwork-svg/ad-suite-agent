@@ -1,0 +1,56 @@
+{
+  "name": "clean",
+  "description": "Modern and direct. Bold grotesk headlines in sentence case, small tracked caps, squared buttons, light scrim, flat tag badge.",
+  "fonts": {
+    "headline": [
+      "Inter",
+      "Helvetica Neue",
+      "Segoe UI",
+      "Arial",
+      "sans-serif"
+    ],
+    "body": [
+      "Inter",
+      "Helvetica Neue",
+      "Segoe UI",
+      "Arial",
+      "sans-serif"
+    ]
+  },
+  "headline": {
+    "weight": 700,
+    "case": "none",
+    "tracking": "-0.025em",
+    "line_height": 1,
+    "scale": 1,
+    "stretch": "100%"
+  },
+  "eyebrow": {
+    "weight": 600,
+    "case": "uppercase",
+    "tracking": "0.12em"
+  },
+  "button": {
+    "weight": 600,
+    "case": "none",
+    "tracking": "0.01em",
+    "radius": 6
+  },
+  "scrim": 0.6,
+  "badge": {
+    "shape": "tag",
+    "fill": "accent",
+    "border": 0,
+    "rotate": 0,
+    "radius": 4,
+    "font": "body",
+    "weight": 700,
+    "case": "uppercase",
+    "tracking": "0.08em",
+    "text_size": 28
+  },
+  "colours": {
+    "scrim": "#000000",
+    "on_image_text": "#ffffff"
+  }
+}

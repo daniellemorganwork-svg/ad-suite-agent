@@ -1,0 +1,110 @@
+/* Shared styles for every layout. Inlined by scripts/render.mjs.
+   All variables come from the style pack + brand.json (brand wins). Sizes are 1080-wide scale × --s. */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: var(--w); height: var(--h); overflow: hidden; }
+
+.ad { position: relative; width: var(--w); height: var(--h); overflow: hidden; color: var(--text); }
+
+/* Logo */
+.logo { flex: none; height: calc(56px * var(--s)); }
+.logo img {
+  height: 100%;
+  max-width: calc(var(--w) * 0.24);
+  object-fit: contain;
+  object-position: left center;
+  display: block;
+}
+
+/* Copy block: eyebrow, headline, button */
+.copy { display: flex; flex-direction: column; }
+.align-left   { align-items: flex-start; text-align: left; }
+.align-right  { align-items: flex-end;   text-align: right; }
+.align-centre { align-items: center;     text-align: center; }
+
+.eyebrow {
+  font-family: var(--body-font);
+  font-weight: var(--eyebrow-weight);
+  text-transform: var(--eyebrow-case);
+  letter-spacing: var(--eyebrow-tracking);
+  font-size: calc(26px * var(--s));
+  line-height: 1.1;
+  margin-bottom: calc(22px * var(--s));
+}
+/* Cancel the trailing letter-space so tracked text lines up with the margin */
+.align-right .eyebrow  { margin-right: calc(var(--eyebrow-tracking) * -1); }
+.align-centre .eyebrow { padding-left: var(--eyebrow-tracking); }
+
+.headline {
+  font-family: var(--headline-font);
+  font-weight: var(--headline-weight);
+  font-stretch: var(--headline-stretch);
+  text-transform: var(--headline-case);
+  letter-spacing: var(--headline-tracking);
+  line-height: var(--headline-line);
+  font-size: calc(var(--headline-base) * var(--headline-scale) * var(--s));
+  text-wrap: balance;
+  margin-bottom: calc(40px * var(--s));
+}
+
+.button {
+  display: inline-block;
+  font-family: var(--body-font);
+  font-weight: var(--button-weight);
+  text-transform: var(--button-case);
+  letter-spacing: var(--button-tracking);
+  font-size: calc(28px * var(--s));
+  line-height: 1;
+  padding: calc(26px * var(--s)) calc(52px * var(--s));
+  border-radius: var(--button-radius);
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  white-space: nowrap;
+}
+
+/* Fine print: terms, dates, legal lines. Hidden when the copy.csv fine_print column is empty. */
+.fine-print {
+  font-family: var(--body-font);
+  font-size: calc(20px * var(--s));
+  line-height: 1.3;
+  opacity: 0.8;
+  margin-top: calc(18px * var(--s));
+}
+.fine-print:empty { display: none; }
+
+/* Badge / sticker (badge-offer layout) */
+.badge {
+  position: absolute;
+  top: calc(var(--pad-top) + var(--badge-inset));
+  right: calc(var(--margin) + var(--badge-inset));
+  width: var(--badge-w);
+  height: var(--badge-h);
+  padding: var(--badge-pad);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: var(--badge-bg);
+  color: var(--badge-color);
+  border: var(--badge-border) solid currentColor;
+  border-radius: var(--badge-radius);
+  clip-path: var(--badge-clip);
+  transform: rotate(var(--badge-rotate));
+  font-family: var(--badge-font);
+  font-weight: var(--badge-weight);
+  text-transform: var(--badge-case);
+  letter-spacing: var(--badge-tracking);
+  font-size: var(--badge-text);
+  line-height: 1.05;
+  z-index: 3;
+}
+
+/* Safe area, drawn only in debug renders; also used by the QA check */
+.safe {
+  position: absolute;
+  top: var(--pad-top); right: var(--margin); bottom: var(--pad-bottom); left: var(--margin);
+  pointer-events: none;
+  z-index: 10;
+}
+.debug .safe { outline: 2px dashed rgba(255, 0, 90, 0.8); }
+.debug .logo img, .debug .product, .debug .copy > *, .debug .badge { outline: 1px solid rgba(0, 140, 255, 0.9); }

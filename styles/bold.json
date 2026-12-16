@@ -1,0 +1,14 @@
+{
+  "name": "bold",
+  "description": "Loud and punchy. Condensed uppercase headlines, chunky buttons, heavy scrim, tilted starburst sticker.",
+  "fonts": {
+    "headline": ["Bahnschrift", "Arial Narrow", "Impact", "Segoe UI", "sans-serif"],
+    "body": ["Bahnschrift", "Segoe UI", "Arial", "sans-serif"]
+  },
+  "headline": { "weight": 700, "case": "uppercase", "tracking": "0em", "line_height": 0.94, "scale": 1.0, "stretch": "87.5%" },
+  "eyebrow": { "weight": 700, "case": "uppercase", "tracking": "0.14em" },
+  "button": { "weight": 700, "case": "uppercase", "tracking": "0.06em", "radius": 10 },
+  "scrim": 0.82,
+  "badge": { "shape": "starburst", "fill": "accent", "border": 0, "rotate": -10, "size": 240, "font": "headline", "weight": 700, "case": "uppercase", "tracking": "0.02em", "text_size": 34 },
+  "colours": { "scrim": "#000000", "on_image_text": "#ffffff" }
+}

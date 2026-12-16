@@ -1,0 +1,28 @@
+{
+  "name": "Test Game",
+  "status": "Test client for template checks only. Not a real game.",
+  "category": "Dark fantasy video game (test)",
+  "logo": "inputs/logo-placeholder.svg",
+  "colours": {
+    "background_top": "#1a1320",
+    "background_bottom": "#0b080d",
+    "text": "#efe6d6",
+    "panel": "#1c1620",
+    "panel_text": "#efe6d6",
+    "button_bg": "#c9a45c",
+    "button_text": "#120f0c",
+    "button_on_image_bg": "#c9a45c",
+    "button_on_image_text": "#120f0c",
+    "accent": "#b3261e",
+    "accent_text": "#ffffff",
+    "on_image_text": "#f5ecdc"
+  },
+  "fonts": {
+    "headline": "TB",
+    "body": "TB"
+  },
+  "tone": "TB",
+  "approved_claims": ["TB"],
+  "banned_words": ["TB"],
+  "cta_options": ["TB"]
+}

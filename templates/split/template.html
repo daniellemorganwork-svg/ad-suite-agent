@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>split</title>
+<!--
+  split: image on one half, solid brand-colour text panel on the other.
+  1:1 and 4:5: side by side. 9:16: stacked, image on top and panel below.
+  text_position: bottom-right or centre = panel on the right, bottom-left = panel on the left.
+  Logo sits top of the panel; copy is left-aligned and centred top to bottom in the space below it.
+-->
+<style>
+{{VARS}}
+{{BASE_CSS}}
+  :root { --headline-base: 72px; --inner: calc(56px * var(--s)); }
+
+  .ad { display: flex; flex-direction: row; background: var(--panel); }
+  .pos-bottom-left .ad, .ad.pos-bottom-left { flex-direction: row-reverse; }
+
+  .media { flex: 1 1 50%; position: relative; overflow: hidden; }
+  .media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .panel {
+    flex: 1 1 50%;
+    display: flex;
+    flex-direction: column;
+    background: var(--panel);
+    color: var(--panel-text);
+    padding: var(--pad-top) var(--margin) var(--pad-bottom) var(--inner);
+  }
+  .ad.pos-bottom-left .panel { padding: var(--pad-top) var(--inner) var(--pad-bottom) var(--margin); }
+  /* Copy is centred top to bottom in the panel, so the empty space splits evenly above and below it.
+     (Tested against grouping the logo above the copy: that left a large empty block at the top.) */
+  .fill { flex: 1 1 auto; }
+  .copy { flex: none; }
+  .button { background: var(--panel-text); color: var(--panel); }
+
+  /* 9:16: stack image above panel */
+  .story .ad { flex-direction: column; }
+  .story .ad .panel { padding: calc(64px * var(--s)) var(--margin) var(--pad-bottom); }
+</style>
+</head>
+<body class="{{BODY_CLASS}}">
+  <main class="ad pos-{{POSITION}}">
+    <section class="media"><img src="{{IMAGE}}" alt="{{IMAGE_ALT}}"></section>
+    <section class="panel">
+      <header class="logo"><img src="{{LOGO}}" alt="{{LOGO_ALT}}"></header>
+      <div class="fill"></div>
+      <footer class="copy align-left">
+        <p class="eyebrow">{{EYEBROW}}</p>
+        <h1 class="headline">{{HEADLINE}}</h1>
+        <span class="button">{{BUTTON}}</span>
+        <p class="fine-print">{{FINE_PRINT}}</p>
+      </footer>
+      <div class="fill after"></div>
+    </section>
+    <div class="safe"></div>
+  </main>
+  <script>{{QA_SCRIPT}}</script>
+</body>
+</html>

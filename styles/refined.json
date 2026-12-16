@@ -1,0 +1,56 @@
+{
+  "name": "refined",
+  "description": "Quiet luxury. Light serif headlines, wide-tracked caps, pill buttons, soft scrim, thin outline badge.",
+  "fonts": {
+    "headline": [
+      "Didot",
+      "Bodoni 72",
+      "Bodoni MT",
+      "Constantia",
+      "Georgia",
+      "serif"
+    ],
+    "body": [
+      "Helvetica Neue",
+      "Segoe UI",
+      "Arial",
+      "sans-serif"
+    ]
+  },
+  "headline": {
+    "weight": 400,
+    "case": "none",
+    "tracking": "-0.01em",
+    "line_height": 1.04,
+    "scale": 1.05,
+    "stretch": "100%"
+  },
+  "eyebrow": {
+    "weight": 500,
+    "case": "uppercase",
+    "tracking": "0.24em"
+  },
+  "button": {
+    "weight": 500,
+    "case": "none",
+    "tracking": "0.04em",
+    "radius": 999
+  },
+  "scrim": 0.55,
+  "badge": {
+    "shape": "circle",
+    "fill": "none",
+    "border": 2,
+    "rotate": 0,
+    "size": 240,
+    "font": "body",
+    "weight": 500,
+    "case": "uppercase",
+    "tracking": "0.08em",
+    "text_size": 28
+  },
+  "colours": {
+    "scrim": "#000000",
+    "on_image_text": "#ffffff"
+  }
+}

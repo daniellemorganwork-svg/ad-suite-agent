@@ -1,0 +1,5 @@
+concept,variant,tests,layout,style_pack,text_position,size,image,eyebrow,headline,button,badge,fine_print
+C1,V1,layout: product-hero,product-hero,clean,bottom-right,1080x1080 1080x1350 1080x1920,inputs/product-placeholder.svg,The new fragrance,"Quiet luxury, worn close",Discover more,,
+C2,V1,layout: full-bleed,full-bleed,refined,bottom-left,1080x1080 1080x1350 1080x1920,inputs/scene-placeholder.svg,The new fragrance,"Quiet luxury, worn close",Discover more,,
+C3,V1,layout: split,split,friendly,bottom-right,1080x1080 1080x1350 1080x1920,inputs/scene-placeholder.svg,The new fragrance,"Quiet luxury, worn close",Discover more,,
+C4,V1,layout: badge-offer,badge-offer,friendly,bottom-right,1080x1080 1080x1350 1080x1920,inputs/scene-placeholder.svg,The new fragrance,"Quiet luxury, worn close",Discover more,Sample offer,Terms TB
